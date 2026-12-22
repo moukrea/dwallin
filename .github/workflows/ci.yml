@@ -40,12 +40,12 @@ jobs:
               raise SystemExit('A full commit is required')
           linux = 'ubuntu-24.04'
           web = ['web-%d' % n for n in range(1, 7)]
-          runners = {'rust': linux, **{n: linux for n in web}, 'phone': linux,
+          runners = {'rust': linux, **{n: linux for n in web}, 'phone': linux, 'task': linux,
                      'linux': linux, 'android': linux, 'windows': 'windows-2025',
                      'macos': 'macos-26', 'ios': 'macos-26'}
           presets = {'tests': ['rust', *web], 'web': web,
                      'packages': ['linux', 'android', 'windows', 'macos', 'ios'],
-                     'all': list(runners)}
+                     'all': [n for n in runners if n != 'task']}
           chosen = []
           for word in os.environ['SUITES'].replace(' ', '').split(','):
               for name in presets.get(word, [word]):
