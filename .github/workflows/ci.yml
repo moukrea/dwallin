@@ -15,6 +15,11 @@ on:
         required: true
         type: string
         default: tests
+      matrix:
+        description: Jobs written by review.py. Empty, a first job derives them from the suites
+        required: false
+        type: string
+        default: ''
       mac:
         description: Runner of the macos and ios suites
         required: false
@@ -27,8 +32,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A skipped job takes no runner. When runners are scarce, each extra job of a
+  # run waits in the queue again, so a run is nothing but its suites.
   plan:
-    if: github.repository == 'moukrea/dwallin' && github.ref == 'refs/heads/main'
+    if: github.repository == 'moukrea/dwallin' && github.ref == 'refs/heads/main' && inputs.matrix == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
@@ -69,12 +76,15 @@ jobs:
   suite:
     name: ${{ matrix.suite }}
     needs: plan
+    if: >-
+      !cancelled() && github.repository == 'moukrea/dwallin' && github.ref == 'refs/heads/main'
+      && (inputs.matrix != '' || needs.plan.result == 'success')
     environment: private-inputs
     permissions: {}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      matrix: ${{ fromJSON(inputs.matrix || needs.plan.outputs.matrix) }}
     timeout-minutes: 100
     env:
       CARGO_INCREMENTAL: '0'
@@ -149,14 +159,3 @@ jobs:
           if-no-files-found: error
           retention-days: 2
           compression-level: 0
-
-  verdict:
-    needs: [plan, suite]
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - env:
-          PLAN: ${{ needs.plan.result }}
-          SUITE: ${{ needs.suite.result }}
-        run: test "$PLAN" = success && test "$SUITE" = success
