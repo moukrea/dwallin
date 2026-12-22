@@ -113,6 +113,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      # Third-party modules from public Maven repositories only. Build output,
+      # which could reveal private source, never enters a cache.
+      - name: Keep public Gradle modules between runs
+        if: matrix.suite == 'android' || matrix.suite == 'phone'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-modules-${{ matrix.suite }}-${{ github.run_id }}
+          restore-keys: |
+            gradle-modules-${{ matrix.suite }}-
+            gradle-modules-
       - name: Test, build and seal the private results
         env:
           REVIEW_RECIPIENT: ${{ vars.REVIEW_RECIPIENT }}
