@@ -15,6 +15,12 @@ on:
         required: true
         type: string
         default: tests
+      mac:
+        description: Runner of the macos and ios suites
+        required: false
+        type: choice
+        default: macos-15
+        options: [macos-15, macos-26]
 permissions: {}
 concurrency:
   group: dwallin-${{ inputs.sha }}-${{ inputs.suites }}
@@ -33,17 +39,20 @@ jobs:
         env:
           SHA: ${{ inputs.sha }}
           SUITES: ${{ inputs.suites }}
+          MAC: ${{ inputs.mac }}
         shell: python
         run: |
           import json, os, re
           if not re.fullmatch('[a-f0-9]{40}', os.environ['SHA']):
               raise SystemExit('A full commit is required')
-          linux = 'ubuntu-24.04'
+          linux, mac = 'ubuntu-24.04', os.environ['MAC']
+          if mac not in ('macos-15', 'macos-26'):
+              raise SystemExit('Unknown runner')
           web = ['web-%d' % n for n in range(1, 7)]
           phones = ['phone-29', 'phone', 'phone-37']
           runners = {'rust': linux, **{n: linux for n in web + phones}, 'task': linux,
                      'linux': linux, 'android': linux, 'windows': 'windows-2025',
-                     'macos': 'macos-26', 'ios': 'macos-26'}
+                     'macos': mac, 'ios': mac}
           presets = {'tests': ['rust', *web], 'web': web, 'phones': phones,
                      'packages': ['linux', 'android', 'windows', 'macos', 'ios'],
                      'all': [n for n in runners if n not in ('task', 'phone-29', 'phone-37')]}
