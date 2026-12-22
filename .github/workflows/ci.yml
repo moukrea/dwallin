@@ -1,0 +1,139 @@
+name: dwallin checks
+run-name: dwallin ${{ inputs.suites }} at ${{ inputs.sha }}
+# Generated distribution mirror. Edit the source in dwallin-src/ops/public first.
+# The owner dispatches this workflow from main. The read key lives only in the
+# branch-restricted private-inputs environment. No token can publish a release.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Exact 40-character commit of dwallin-src
+        required: true
+        type: string
+      suites:
+        description: tests, packages, all, or a comma-separated list of suites
+        required: true
+        type: string
+        default: tests
+permissions: {}
+concurrency:
+  group: dwallin-${{ inputs.sha }}-${{ inputs.suites }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'moukrea/dwallin' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        name: Select a fixed matrix and require a full revision
+        env:
+          SHA: ${{ inputs.sha }}
+          SUITES: ${{ inputs.suites }}
+        shell: python
+        run: |
+          import json, os, re
+          if not re.fullmatch('[a-f0-9]{40}', os.environ['SHA']):
+              raise SystemExit('A full commit is required')
+          linux = 'ubuntu-24.04'
+          web = ['web-%d' % n for n in range(1, 7)]
+          runners = {'rust': linux, **{n: linux for n in web}, 'phone': linux,
+                     'linux': linux, 'android': linux, 'windows': 'windows-2025',
+                     'macos': 'macos-26', 'ios': 'macos-26'}
+          presets = {'tests': ['rust', *web], 'web': web,
+                     'packages': ['linux', 'android', 'windows', 'macos', 'ios'],
+                     'all': list(runners)}
+          chosen = []
+          for word in os.environ['SUITES'].replace(' ', '').split(','):
+              for name in presets.get(word, [word]):
+                  if name not in runners:
+                      raise SystemExit('Unknown suite')
+                  if name not in chosen:
+                      chosen.append(name)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              print('matrix=' + json.dumps({'include': [{'suite': n, 'runner': runners[n]} for n in chosen]}), file=out)
+
+  suite:
+    name: ${{ matrix.suite }}
+    needs: plan
+    environment: private-inputs
+    permissions: {}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    timeout-minutes: 100
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_TERM_COLOR: never
+      RUSTUP_TOOLCHAIN: '1.91.1'
+      DWALLIN_SUITE: ${{ matrix.suite }}
+      DWALLIN_REVISION: ${{ inputs.sha }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Fetch one private source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: moukrea/dwallin-src
+          ref: ${{ inputs.sha }}
+          fetch-depth: 1
+          ssh-key: ${{ secrets.SOURCE_READ_KEY }}
+          persist-credentials: false
+          show-progress: false
+      - name: Fetch the pinned shared crates
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: moukrea/dwallin-src
+          ref: ci-inputs
+          path: .ci-inputs
+          fetch-depth: 1
+          ssh-key: ${{ secrets.SOURCE_READ_KEY }}
+          persist-credentials: false
+          show-progress: false
+      - name: Check the revision before building
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$DWALLIN_REVISION"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy,rustfmt
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.11.0'
+          package-manager-cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.suite == 'android' || matrix.suite == 'phone'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test, build and seal the private results
+        env:
+          REVIEW_RECIPIENT: ${{ vars.REVIEW_RECIPIENT }}
+        run: python scripts/ci/hosted.py
+      - name: Keep only encrypted review results
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dwallin-${{ matrix.suite }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/review.age
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+  verdict:
+    needs: [plan, suite]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - env:
+          PLAN: ${{ needs.plan.result }}
+          SUITE: ${{ needs.suite.result }}
+        run: test "$PLAN" = success && test "$SUITE" = success
