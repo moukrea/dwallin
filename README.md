@@ -21,13 +21,18 @@ If a release has no file for your system, that version is not available for it. 
 
 Choose **Explore the show home** to visit a simulated flat, or **Create my home** to draw your own. dwallin follows the language of your device: English, French, German, Spanish, Italian or Portuguese, and English everywhere else. You can choose another one in **Settings → Language**.
 
-Your home is stored on the device where you create it. This version cannot hand it over to another device or erase it from the app, so start with the show home or a test home on a phone. To see the home on another screen, invite that screen from **Account and devices**.
+Your home is stored on the device where you create it. To see it on another screen, invite that screen from **Account and devices**. To move it to another device, save it in **Settings → Encrypted backup**, then choose **Open my home** and **Open a backup** there. On Android, you can also share the file with dwallin from another application. A backup does not carry the access to your devices: connect them again, start your routines and link your screens again. **Settings → Delete this home from this device** erases the home with its copies and its keys.
 
-That device also runs the routines, and only while dwallin is open and unlocked on it. A phone may suspend dwallin as soon as it leaves the screen. For routines, create the home on a computer that stays on.
+That device also runs the routines, while dwallin runs on it and the home is unlocked. **Settings → Home running** says what it does there:
 
-A command given in dwallin has priority over comfort and routines for two hours. A change made at the wall, on a valve or with a remote is not always recognised, so they may change it back. dwallin has only been tried on simulated devices so far. Do not rely on it for heating, locks or alarms: it skips a device that has been silent for six minutes, and it raises no alarm for a leak, smoke or gas.
+- On a computer, dwallin goes on when you close its window, as soon as the home has a routine, a connection or a linked screen. Its icon, near the clock or in the menu bar, brings the window back, and so does starting dwallin again. The home stays unlocked meanwhile: on a shared computer, choose **Settings → Lock home**, which also stops the routines and the linked screens. dwallin can open when the computer starts. A computer that sleeps runs nothing.
+- On Android, **Keep the home running** lets dwallin work with the screen off, behind a permanent notification. Leave that phone at home on its charger. Some brands stop applications anyway.
 
-On Linux, a USB Zigbee stick also needs an account that may use serial ports, often a member of the `dialout` group.
+A home with a passphrase waits for it after each restart.
+
+A command given in dwallin has priority over comfort and routines for two hours. A change made at the wall, on a valve or with a remote is not always recognised, so they may change it back. dwallin has only been tried on simulated devices so far. Do not rely on it for heating, locks or alarms. Comfort and routines skip a shutter or a heater that has been silent for six minutes. An alarm for water, smoke, gas or carbon monoxide shows on every screen where dwallin is open, but nothing warns you when it is closed.
+
+On Linux, the `.deb` and `.rpm` packages let whoever uses the computer open a USB Zigbee stick. With the archive, run `sudo cp 70-dwallin.rules /etc/udev/rules.d/` once, then plug the stick in again. A controller that runs as a service needs an account that may use serial ports, often a member of the `dialout` group.
 
 ### What leaves the device
 
@@ -43,20 +48,26 @@ On Android, a camera survey uses Google Play Services for AR, under Google's own
 
 ### Remove dwallin
 
-On a computer, removing dwallin leaves the home and the keys of your bridges in the folder `one.dwallin.client`, so that a new installation finds them. Delete it to erase them: it is in `%LOCALAPPDATA%` on Windows, where the uninstaller also offers it, in `~/Library/Application Support` on a Mac and in `~/.local/share` on Linux. Android deletes the home with the application.
+On a computer, removing dwallin leaves the home and the keys of your bridges in the folder `one.dwallin.client`, so that a new installation finds them. To erase them, choose **Settings → Delete this home from this device** before you remove dwallin, or delete that folder after: it is in `%LOCALAPPDATA%` on Windows, where the uninstaller also offers it, in `~/Library/Application Support` on a Mac and in `~/.local/share` on Linux. Android deletes the home with the application.
 
 ## Updates
 
 dwallin looks for a newer preview when it opens, when you come back to it after five minutes, and every six hours. The website then receives your IP address and the name of the application, as when you open a page. It receives nothing about your home. You can turn this off in **Settings → Updates**.
 
-Make a backup first, in **Settings → Encrypted backup**, and keep the file and its passphrase on another device. It holds the plan, the furniture references, the preferences and the routines, not the keys of your bridges, your habits or the 3D files. There is no way back: once a later version has saved the home, an earlier one may not open it any more.
+Make a backup first, in **Settings → Encrypted backup**, and keep the file and its passphrase on another device. It holds the plan, the furniture references, the preferences, the routines and the addresses of your bridges, not their keys, your habits or the 3D files.
 
-A new version is downloaded only when you ask for it. dwallin verifies the file, then your system takes over. Android asks you to confirm, and the first time to let dwallin install applications. On Windows, dwallin closes, installs the version and opens again. On a Mac, drag dwallin to Applications again. On Linux, use the software centre or the command that dwallin shows. With the archive, dwallin shows which folder to replace.
+Before a new version changes the file of your home, it keeps the former one in **Settings → Previous versions**, on the same device. Do not install an earlier version over a later one: 0.1.0 does not open a home saved by 0.1.1 and only says `storage.invalid`. It changes nothing, and the home opens again once the later version is back.
+
+A new version is downloaded only when you ask for it. dwallin verifies the file, then your system takes over. Android asks you to confirm, and the first time to let dwallin install applications. At the end, press **Open** in the window of Android. On Windows, dwallin closes, installs the version and opens again. On a Mac, drag dwallin to Applications again. On Linux, use the software centre or the command that dwallin shows. With the archive, dwallin shows which folder to replace.
+
+## Get help
+
+Write to [support@nebul.earth](mailto:support@nebul.earth). In dwallin, **Settings → Report a problem** prepares a short text with the version, your system and the last error codes. It says nothing about your home. Read it, add what happened and send it yourself.
+
+Never send a plan of your home, a pairing link, a session address, a bridge token or a passphrase. A security weakness has its own [private report](SECURITY.md).
 
 ## Sources and licences
 
-This is the distribution repository for [dwallin](https://dwallin.nebul.earth) by [nebul.](https://nebul.earth). The application source remains private during early access. Manually started checks here build a chosen revision in isolated runners. Their results are encrypted for the release owner. The release signing keys stay outside CI.
+This is the distribution repository for [dwallin](https://dwallin.nebul.earth) by [nebul.](https://nebul.earth). The application source remains private during early access. Manually started checks here build a chosen revision in isolated runners, and a daily one compares the dependencies with the public advisories. Their results are encrypted for the release owner. The release signing keys stay outside CI.
 
-The application uses [AGPL-3.0-only](LICENSE). Each release carries `THIRD-PARTY-NOTICES.json`, also shown in **Settings → Licences**, and the source archives of its components under the MPL-2.0 and the GPL-3.0.
-
-See [SECURITY.md](SECURITY.md) to report a problem.
+The application uses [AGPL-3.0-only](LICENSE). Each release carries `THIRD-PARTY-NOTICES.json`, also shown in **Settings → Licences**, and the source archives of its components under the MPL-2.0, the GPL-3.0 and the CPL-1.0.

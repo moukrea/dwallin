@@ -4,6 +4,12 @@ dwallin keeps the plan, the measurements and the credentials of your bridges on 
 
 dwallin does not recognise networks yet. If the device that holds the home joins another one, a machine there that answers at the address of your Home Assistant can receive its access token. Until this is fixed, connect Home Assistant only on a device that stays at home.
 
+## On the computer that hosts the home
+
+The interface in a browser and the service for agents answer on the computer itself, `127.0.0.1`, and only with a key. The files of the page, the same for everyone, are the only thing sent without one. The key, the host and the origin are checked on the headers, before the rest of a request is read. A caller without a key is refused at once, its connection closes after ten silent seconds, and it gives way to every new one. Agents share half of the places at most, so none of them can keep the interface out, and you can always take a key back.
+
+You create one key for each agent, choose what it may read and do, and can revoke it at any time. An agent never receives the location of the home. The sun, the weather and the simulations it reads are computed for an area about 5 km across, without altitude, time zone or place name. The plan keeps its shape and its orientation, and the names you wrote are passed on as they are. The app gives an agent the plan only if you leave that permission on.
+
 ## Verify a download
 
 Download previews only from the [releases](https://github.com/moukrea/dwallin/releases) of this repository. The [website](https://dwallin.nebul.earth) never leads to other files.
@@ -37,6 +43,12 @@ These previews have no publisher certificate. The Windows installer is unsigned,
 
 The application reads `config.json` and `config.sig` from [dwallin.nebul.earth](https://dwallin.nebul.earth/ch/canary/config.json). It checks the signature before reading the document, then the product, the channel and a strictly newer version. A package comes from the releases of this repository, only at your request, and must have the exact size and SHA-256 of the signed document. A server can delay an announcement, but it cannot make the application accept another file.
 
+## Dependencies
+
+Every Rust and npm package that dwallin is built from is compared each day, and before each release, with the public advisories of RustSec and npm. A package with a known flaw is updated. When that is not possible yet, the reason is written down with a last day, and the check fails again after it.
+
 ## Report a problem
 
-Use [private vulnerability reporting](https://github.com/moukrea/dwallin/security/advisories/new) on this repository, with a minimal description, the platform and the version. Never include a pairing link, a session address, a bridge token, a passphrase or a plan of a real home.
+For a security weakness, use [private vulnerability reporting](https://github.com/moukrea/dwallin/security/advisories/new) on this repository, with a minimal description, the platform and the version. For anything else that does not work, write to [support@nebul.earth](mailto:support@nebul.earth).
+
+In both cases, never include a pairing link, a session address, a bridge token, a passphrase or a plan of a real home.

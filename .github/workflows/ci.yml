@@ -1,9 +1,13 @@
 name: dwallin checks
-run-name: dwallin ${{ inputs.suites }} at ${{ inputs.sha }}
+run-name: dwallin ${{ inputs.suites || 'daily advisories' }} at ${{ inputs.sha || 'main' }}
 # Generated distribution mirror. Edit the source in dwallin-src/ops/public first.
 # The owner dispatches this workflow from main. The read key lives only in the
 # branch-restricted private-inputs environment. No token can publish a release.
+# Every day the dependencies on main are compared with the public advisories.
+# The result is encrypted like the others, only its colour is public.
 on:
+  schedule:
+    - cron: '23 4 * * *'
   workflow_dispatch:
     inputs:
       sha:
@@ -35,7 +39,9 @@ jobs:
   # A skipped job takes no runner. When runners are scarce, each extra job of a
   # run waits in the queue again, so a run is nothing but its suites.
   plan:
-    if: github.repository == 'moukrea/dwallin' && github.ref == 'refs/heads/main' && inputs.matrix == ''
+    if: >-
+      github.repository == 'moukrea/dwallin' && github.ref == 'refs/heads/main'
+      && github.event_name != 'schedule' && inputs.matrix == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
@@ -59,9 +65,9 @@ jobs:
           phones = ['phone-29', 'phone', 'phone-37']
           runners = {'rust': linux, **{n: linux for n in web + phones}, 'task': linux,
                      'linux': linux, 'android': linux, 'windows': 'windows-2025',
-                     'macos': mac, 'ios': mac}
+                     'macos': mac, 'ios': mac, 'advisories': linux}
           presets = {'tests': ['rust', *web], 'web': web, 'phones': phones,
-                     'packages': ['linux', 'android', 'windows', 'macos', 'ios'],
+                     'packages': ['advisories', 'linux', 'android', 'windows', 'macos', 'ios'],
                      'all': [n for n in runners if n not in ('task', 'phone-29', 'phone-37')]}
           chosen = []
           for word in os.environ['SUITES'].replace(' ', '').split(','):
@@ -78,13 +84,13 @@ jobs:
     needs: plan
     if: >-
       !cancelled() && github.repository == 'moukrea/dwallin' && github.ref == 'refs/heads/main'
-      && (inputs.matrix != '' || needs.plan.result == 'success')
+      && (github.event_name == 'schedule' || inputs.matrix != '' || needs.plan.result == 'success')
     environment: private-inputs
     permissions: {}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(inputs.matrix || needs.plan.outputs.matrix) }}
+      matrix: ${{ fromJSON(github.event_name == 'schedule' && '{"include":[{"suite":"advisories","runner":"ubuntu-24.04"}]}' || inputs.matrix || needs.plan.outputs.matrix) }}
     timeout-minutes: 100
     env:
       CARGO_INCREMENTAL: '0'
@@ -100,7 +106,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: moukrea/dwallin-src
-          ref: ${{ inputs.sha }}
+          ref: ${{ inputs.sha || 'main' }}
           fetch-depth: 1
           ssh-key: ${{ secrets.SOURCE_READ_KEY }}
           persist-credentials: false
@@ -118,7 +124,7 @@ jobs:
       - name: Check the revision before building
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$DWALLIN_REVISION"
+          test "$(git rev-parse HEAD)" = "${DWALLIN_REVISION:-$(git rev-parse HEAD)}"
           test -z "$(git status --porcelain --untracked-files=no)"
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy,rustfmt
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
