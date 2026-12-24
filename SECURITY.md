@@ -2,13 +2,19 @@
 
 dwallin keeps the plan, the measurements and the credentials of your bridges on the device that hosts the home. Another screen only gets access after an explicit invitation, with the rights you choose. Revoking access cannot erase copies already received.
 
-dwallin does not recognise networks yet. If the device that holds the home joins another one, a machine there that answers at the address of your Home Assistant can receive its access token. Until this is fixed, connect Home Assistant only on a device that stays at home.
+A connection that is not encrypted and holds a password, a token or a key, such as Home Assistant over HTTP or an MQTT broker with a password, is tied to the networks that you accepted for it, the first one being where you added it. An SMLIGHT coordinator always is. When the device that holds the home joins another network, that connection waits: dwallin sends no token, no password and no renewal until you come back or accept the new network. You can take a network back at any time. On the right network, it first compares what the device says about itself in public with what it said before. When a server offers HTTPS, dwallin keeps to its certificate.
+
+Two limits remain. Two networks that use the same addresses look the same to dwallin: only the identity of the device tells them apart. An MQTT broker has none to give, a Tasmota with a password only says that it is a Tasmota, and an SMLIGHT coordinator with a password says which one it is through its announcement, since its firmware 2.3. Without that identity, the password goes to whatever asks for one at that address. And an unencrypted connection can be read by the other devices of your own network.
 
 ## On the computer that hosts the home
 
 The interface in a browser and the service for agents answer on the computer itself, `127.0.0.1`, and only with a key. The files of the page, the same for everyone, are the only thing sent without one. The key, the host and the origin are checked on the headers, before the rest of a request is read. A caller without a key is refused at once, its connection closes after ten silent seconds, and it gives way to every new one. Agents share half of the places at most, so none of them can keep the interface out, and you can always take a key back.
 
 You create one key for each agent, choose what it may read and do, and can revoke it at any time. An agent never receives the location of the home. The sun, the weather and the simulations it reads are computed for an area about 5 km across, without altitude, time zone or place name. The plan keeps its shape and its orientation, and the names you wrote are passed on as they are. The app gives an agent the plan only if you leave that permission on.
+
+## On a phone
+
+Without a passphrase, the key of the home lies beside its file, so that the home opens by itself. On a phone, that key is closed by the Keystore of Android or the Keychain of iOS and only opens there: a copy of the files is not enough. dwallin asks Android and iOS to leave the home out of their backups. A phone that can change the home and has a screen lock also asks for your face, your fingerprint or its code after five minutes away. You choose another delay or turn it off in the settings. This question protects the screen of dwallin, not its files.
 
 ## Verify a download
 
