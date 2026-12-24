@@ -10,7 +10,7 @@ Take the file for your system from the [releases](https://github.com/moukrea/dwa
 | --- | --- | --- |
 | Windows 11, Intel or AMD | `windows-x86_64-unsigned.exe` | The installer has no commercial signature. If SmartScreen appears, choose **More info**, then **Run anyway**. Smart App Control may refuse it. No administrator rights are needed. |
 | macOS 13.5 or later, Apple silicon | `macos-aarch64-adhoc.dmg` | Drag dwallin to Applications. Apple has not checked this version, so macOS blocks its first launch. Go to **System Settings → Privacy & Security** and choose **Open Anyway**. |
-| Android 8 or later, 64-bit ARM | `android-aarch64.apk` | Android asks whether your browser may install apps, then asks you to confirm. Android System WebView must be up to date, version 110 or later. Android 8 and 9 have not been tested. |
+| Android 8 or later, 64-bit ARM | `android-aarch64.apk` | Android asks whether your browser may install apps, then asks you to confirm. Android System WebView must be up to date, version 110 or later. dwallin is tried on simulated Android 10, 14 and 17. Android 8 and 9 have not been tested. |
 | Ubuntu 24.04, Debian 13 or later | `linux-x86_64.deb` | `sudo apt install ./FILE.deb` |
 | Fedora 43 or later | `linux-x86_64.rpm` | `sudo dnf install ./FILE.rpm` |
 | Other Linux on Intel or AMD | `linux-x86_64.tar.gz` | Extract the whole folder and start `./dwallin` inside it. Needs glibc 2.39, GTK 3 and WebKitGTK 4.1. |
@@ -21,9 +21,11 @@ If a release has no file for your system, that version is not available for it. 
 
 Choose **Explore the show home** to visit a simulated flat, or **Create my home** to draw your own. dwallin follows the language of your device: English, French, German, Spanish, Italian or Portuguese, and English everywhere else. You can choose another one in **Settings → Language**.
 
-Your home is stored on the device where you create it. To see it on another screen, invite that screen from **Account and devices**. **Settings → Delete this home from this device** erases the home with its copies and its keys.
+The first home of a device opens once on a page about the nebul. account. The account is optional: choose **Continue without an account** and all of dwallin works.
 
-To move it to another computer, choose **Settings → Transfer this controller**. dwallin stops the home there and writes it in one file closed by a passphrase, with its connections, its linked screens and its Zigbee and Matter networks. Plug the Zigbee adapter into the other computer, choose **Open my home** there, then **Open a backup**. If it already has a home, choose **Settings → Open a transferred home**. Erase the file once the home works there, and never let the home run on both.
+Your home is stored on the device where you create it. To see it on another screen, invite that screen from **Settings → Linked screens**. **Settings → Delete this home from this device** erases the home with its copies and its keys.
+
+To move it to another computer, choose **Settings → Transfer this controller**. dwallin stops the home there and writes it in one file closed by a passphrase, with its connections, its linked screens and its Zigbee and Matter networks. Plug the Zigbee adapter into the other computer, choose **Open a backup** there. If it already has a home, choose **Settings → Open a transferred home**. Erase the file once the home works there, and never let the home run on both.
 
 An encrypted backup, in **Settings → Encrypted backup**, is for the day when that device is lost. It opens in the same place, and on Android you can also share the file with dwallin from another application. It does not carry the access to your devices: connect them again, start your routines and link your screens again.
 
@@ -34,7 +36,7 @@ That device also runs the routines, while dwallin runs on it and the home is unl
 
 A home with a passphrase waits for it after each restart.
 
-A command given in dwallin has priority over comfort and routines for two hours. A change made at the wall, on a valve or with a remote is not always recognised, so they may change it back. dwallin has only been tried on simulated devices so far. Do not rely on it for heating, locks or alarms. A shutter, a heater or a window contact that says nothing is believed as long as its bridge says that it is online. An alarm for water, smoke, gas or carbon monoxide shows on every screen where dwallin is open, but nothing warns you when it is closed.
+A command given in dwallin has priority over comfort, routines and night heating for two hours. For night heating, “I’m leaving”, **Away** and **Night** end that at once. A change made at the wall, on a valve or with a remote is not always recognised, so they may change it back. dwallin has only been tried on simulated devices so far. Do not rely on it for heating, locks or alarms. A shutter, a heater or a window contact that says nothing is believed as long as its bridge says that it is online. An alarm for water, smoke, gas or carbon monoxide shows on every screen where dwallin is open. It also arrives as a notification on the computer that holds the home, even with its window closed, and on an Android phone that keeps the home running. A linked Android phone receives it once you turn that on in **Settings → Notifications**. Nothing arrives when the device that holds the home is off or asleep, and a notification does not replace the siren of a detector.
 
 On Linux, the `.deb` and `.rpm` packages let whoever uses the computer open a USB Zigbee stick. With the archive, run `sudo cp 70-dwallin.rules /etc/udev/rules.d/` once, then plug the stick in again. A controller that runs as a service needs an account that may use serial ports, often a member of the `dialout` group.
 
@@ -62,7 +64,7 @@ Make a backup first, in **Settings → Encrypted backup**, and keep the file and
 
 Before a new version changes the file of your home, it keeps the former one in **Settings → Previous versions**, on the same device. Do not install an earlier version over a later one: it does not open a home saved by the later one. It changes nothing, and the home opens again once the later version is back. Android refuses an earlier version over a later one, and removing dwallin there deletes the home.
 
-A new version is downloaded only when you ask for it. dwallin verifies the file, then your system takes over. Android asks you to confirm, and the first time to let dwallin install applications. At the end, press **Open** in the window of Android. On Windows, dwallin closes, installs the version and opens again. On a Mac, drag dwallin to Applications again. On Linux, use the software centre or the command that dwallin shows. With the archive, dwallin shows which folder to replace.
+A new version is downloaded only when you ask for it. dwallin verifies the file, then your system takes over. Android asks you to confirm, and the first time to let dwallin install applications. At the end, press **Open** in the window of Android. On Windows, dwallin closes, installs the version and opens again. On a Mac, dwallin opens a window with the new version: close dwallin, drag it from that window to Applications, choose **Replace** when Finder asks, then open dwallin again. macOS did not block it when we tried this. If you download the new version with a browser instead, macOS can block it as it did the first time: allow it in the same way. On Linux, use the software centre or the command that dwallin shows. With the archive, dwallin shows which folder to replace.
 
 ## Get help
 

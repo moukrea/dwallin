@@ -16,6 +16,12 @@ You create one key for each agent, choose what it may read and do, and can revok
 
 Without a passphrase, the key of the home lies beside its file, so that the home opens by itself. On a phone, that key is closed by the Keystore of Android or the Keychain of iOS and only opens there: a copy of the files is not enough. dwallin asks Android and iOS to leave the home out of their backups. A phone that can change the home and has a screen lock also asks for your face, your fingerprint or its code after five minutes away. You choose another delay or turn it off in the settings. This question protects the screen of dwallin, not its files.
 
+## The nebul. account
+
+The account is optional, and the home works in full without it. dwallin calls `nebul.earth` for it only from the screens of the account, once you ask for a code or are signed in: to sign in and out, to read the account once a day when you open its page, to list its devices, to remove one or to rename this one. The service receives your email address, the name and the system of this device, the version of dwallin and your network address. It never receives the plan, the measurements, the invitations or the credentials of your bridges.
+
+While you wait for a code by email with that screen in front of you, dwallin also asks the service, ten seconds after the email has left, whether its emails go out on time. That question is the same for everyone. It holds neither your address nor anything about you or your home.
+
 ## Verify a download
 
 Download previews only from the [releases](https://github.com/moukrea/dwallin/releases) of this repository. The [website](https://dwallin.nebul.earth) never leads to other files.
