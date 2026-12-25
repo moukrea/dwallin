@@ -21,6 +21,16 @@ If a release has no file for your system, that version is not available for it. 
 
 Choose **Explore the show home** to visit a simulated flat, or **Create my home** to draw your own. dwallin follows the language of your device: English, French, German, Spanish, Italian or Portuguese, and English everywhere else. You can choose another one in **Settings → Language**.
 
+### Scan the home
+
+On an Android phone with ARCore and its measure of depth, choose **Scan the home**, walk from room to room and film. The plan draws itself, and there is nothing to mark. Choose **Finish**, then **Keep**. The [list of Google](https://developers.google.com/ar/devices) names these phones, with “Supports Depth API”. Anywhere else, dwallin offers to draw the rooms, to trace them on a picture or to import a file.
+
+For the real size, put a ruler or anything straight of a known length on the floor and film it closely, from two or three sides. Choose **Ruler**, tap its two ends and type its length. You can do it at any moment until you keep the scan.
+
+A wall that the scan did not see well is dashed: tap it to type its length. Surfaces are approximate, to about ten per cent. A dark room or bare walls stay dashed, and after the phone has lost its position several times a room can be in a wrong place. This scan has only been checked on simulated phones and test films. Check a length or two with a tape measure.
+
+### Your home and your screens
+
 The first home of a device opens once on a page about the nebul. account. The account is optional: choose **Continue without an account** and all of dwallin works.
 
 Your home is stored on the device where you create it. To see it on another screen, invite that screen from **Settings → Linked screens**. **Settings → Delete this home from this device** erases the home with its copies and its keys.
@@ -50,7 +60,7 @@ Your plan, your devices and your measurements stay on your own devices. On the i
 - nebul. if you sign in to your account
 - what you connect yourself, such as a bridge or a relay outside your home
 
-On Android, a camera survey uses Google Play Services for AR, under Google's own terms.
+On Android, a scan uses Google Play Services for AR, under Google's own terms. To know whether a phone can scan, Google may receive its model, and nothing about your home. The pictures of the camera stay on the phone, as [SECURITY.md](SECURITY.md) says.
 
 ### Remove dwallin
 
