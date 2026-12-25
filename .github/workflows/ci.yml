@@ -30,6 +30,11 @@ on:
         type: choice
         default: macos-15
         options: [macos-15, macos-26]
+      cold:
+        description: Without the Gradle modules of earlier runs
+        required: false
+        type: boolean
+        default: false
 permissions: {}
 concurrency:
   group: dwallin-${{ inputs.sha }}-${{ inputs.suites }}
@@ -139,19 +144,31 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      # Third-party modules from public Maven repositories only. Build output,
-      # which could reveal private source, never enters a cache.
-      - name: Keep public Gradle modules between runs
-        if: matrix.suite == 'android' || startsWith(matrix.suite, 'phone')
+      # Gradle and third-party modules from public Maven repositories only, for the
+      # phone suites. The key is the digest of the files that say what Gradle needs.
+      # Build output, which could reveal private source, never enters a cache, and
+      # hosted.py looks into these folders before they are kept.
+      # `android` builds the packages that are published. It takes nothing from an
+      # earlier run, which could be a test: it downloads everything again.
+      - name: Keep public Gradle modules between phone runs
+        if: startsWith(matrix.suite, 'phone') && !inputs.cold
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-modules-${{ matrix.suite }}-${{ github.run_id }}
-          restore-keys: |
-            gradle-modules-${{ matrix.suite }}-
-            gradle-modules-
+          key: gradle-modules-phones-${{ hashFiles('scripts/android.py', 'package-lock.json', 'Cargo.lock') }}
+          restore-keys: gradle-modules-phones-
+      # An engineer's own script reads them and never writes them.
+      - name: Read the public Gradle modules of the phone runs
+        if: matrix.suite == 'task' && !inputs.cold
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-modules-phones-${{ hashFiles('scripts/android.py', 'package-lock.json', 'Cargo.lock') }}
+          restore-keys: gradle-modules-phones-
       - name: Test, build and seal the private results
         env:
           REVIEW_RECIPIENT: ${{ vars.REVIEW_RECIPIENT }}
