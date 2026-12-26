@@ -4,6 +4,16 @@ dwallin keeps the plan, the measurements and the credentials of your bridges on 
 
 A connection that is not encrypted and holds a password, a token or a key, such as Home Assistant over HTTP or an MQTT broker with a password, is tied to the networks that you accepted for it, the first one being where you added it. An SMLIGHT coordinator always is. When the device that holds the home joins another network, that connection waits: dwallin sends no token, no password and no renewal until you come back or accept the new network. You can take a network back at any time. On the right network, it first compares what the device says about itself in public with what it said before. When a server offers HTTPS, dwallin keeps to its certificate.
 
+**Bridges reached without encryption.** Anybody on the same network can read what travels over HTTP, or over MQTT without TLS. dwallin therefore keeps a password, a token or a key for the networks where you gave it, and checks who answers at the address before it sends it.
+
+Home Assistant, deCONZ and openHAB receive it on the very connection on which they said what they are, at most two seconds after they last answered on it, unless they announce that they close it. The live socket of Home Assistant is a second connection: dwallin asks again who is there once it is open, then sends the token on it.
+
+Some modules close each connection after one answer. The next one, which carries the password, has two seconds after that answer. A device that takes over the address within that time could receive the password. The radio line of an SMLIGHT coordinator opens after its page has said which one it is, and is not checked again. A device that takes over the address in between would receive the Zigbee traffic.
+
+An MQTT broker receives the name and the password in the first message of a connection, and it has no identity to give. Just before each connection, dwallin checks that a broker answers at the address. The connection then has five seconds to be accepted. Another broker at that address, or a device that takes it over within that time, could receive the password.
+
+A WLED checks no password, so dwallin sends it none. A Shelly from the second generation on only accepts a digest of its password, which dwallin does not make yet: it receives nothing, and does not work with dwallin while it is protected.
+
 Two limits remain. Two networks that use the same addresses look the same to dwallin: only the identity of the device tells them apart. An MQTT broker has none to give, a Tasmota with a password only says that it is a Tasmota, and an SMLIGHT coordinator with a password says which one it is through its announcement, since its firmware 2.3. Without that identity, the password goes to whatever asks for one at that address. And an unencrypted connection can be read by the other devices of your own network.
 
 ## On the computer that hosts the home
