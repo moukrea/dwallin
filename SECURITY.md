@@ -12,9 +12,11 @@ Some modules close each connection after one answer. The next one, which carries
 
 An MQTT broker receives the name and the password in the first message of a connection, and it has no identity to give. Just before each connection, dwallin checks that a broker answers at the address. The connection then has five seconds to be accepted. Another broker at that address, or a device that takes it over within that time, could receive the password.
 
-A WLED checks no password, so dwallin sends it none. A Shelly from the second generation on only accepts a digest of its password, which dwallin does not make yet: it receives nothing, and does not work with dwallin while it is protected.
+A WLED checks no password, so dwallin sends it none. A Shelly from the second generation on never receives its password, only a digest of it and of the order. dwallin notes the generation of a module, and gives neither of them to one that later says it is older. The digest does not prove that the module is the right one. A device that takes over its address can show a false state, say that the order is done, pass that same order on, play it again later, and try guesses of the password on what it received. Choose a long password.
 
 Two limits remain. Two networks that use the same addresses look the same to dwallin: only the identity of the device tells them apart. An MQTT broker has none to give, a Tasmota with a password only says that it is a Tasmota, and an SMLIGHT coordinator with a password says which one it is through its announcement, since its firmware 2.3. openHAB gives none either, and Home Assistant only says which one it is by its announcement on the network. Without that identity, the password goes to whatever asks for one at that address. And an unencrypted connection can be read by the other devices of your own network.
+
+**Up to 0.1.7.** A device that took over the address of a recent Shelly could receive its password, by giving the number of the module, which it tells everybody, and saying that it was an older model. Before 0.1.7, the number alone was enough. If you think that this happened, update dwallin first. Then change the password on the module, remove its connection in dwallin, which also removes the routines that use it, and add it again.
 
 ## On the computer that hosts the home
 
