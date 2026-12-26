@@ -14,7 +14,7 @@ An MQTT broker receives the name and the password in the first message of a conn
 
 A WLED checks no password, so dwallin sends it none. A Shelly from the second generation on only accepts a digest of its password, which dwallin does not make yet: it receives nothing, and does not work with dwallin while it is protected.
 
-Two limits remain. Two networks that use the same addresses look the same to dwallin: only the identity of the device tells them apart. An MQTT broker has none to give, a Tasmota with a password only says that it is a Tasmota, and an SMLIGHT coordinator with a password says which one it is through its announcement, since its firmware 2.3. Without that identity, the password goes to whatever asks for one at that address. And an unencrypted connection can be read by the other devices of your own network.
+Two limits remain. Two networks that use the same addresses look the same to dwallin: only the identity of the device tells them apart. An MQTT broker has none to give, a Tasmota with a password only says that it is a Tasmota, and an SMLIGHT coordinator with a password says which one it is through its announcement, since its firmware 2.3. openHAB gives none either, and Home Assistant only says which one it is by its announcement on the network. Without that identity, the password goes to whatever asks for one at that address. And an unencrypted connection can be read by the other devices of your own network.
 
 ## On the computer that hosts the home
 
