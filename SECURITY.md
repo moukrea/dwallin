@@ -16,7 +16,7 @@ A WLED checks no password, so dwallin sends it none. A Shelly from the second ge
 
 Two limits remain. Two networks that use the same addresses look the same to dwallin: only the identity of the device tells them apart. An MQTT broker has none to give, a Tasmota with a password only says that it is a Tasmota, and an SMLIGHT coordinator with a password says which one it is through its announcement, since its firmware 2.3. openHAB gives none either, and Home Assistant only says which one it is by its announcement on the network. Without that identity, the password goes to whatever asks for one at that address. And an unencrypted connection can be read by the other devices of your own network.
 
-**Up to 0.1.7.** A device that took over the address of a recent Shelly could receive its password, by giving the number of the module, which it tells everybody, and saying that it was an older model. Before 0.1.7, the number alone was enough. If you think that this happened, update dwallin first. Then change the password on the module, remove its connection in dwallin, which also removes the routines that use it, and add it again.
+**Up to 0.1.7.** A device that took over the address of a recent Shelly could receive its password, by giving the number of the module, which it tells everybody, and saying that it was an older model. Before 0.1.7, the number alone was enough. If you think that this happened, update dwallin first. Then change the password on the module, and give the new one with **Replace key** on its connection in dwallin. Its name, its room, its permissions and the routines that use it stay as they are.
 
 ## On the computer that hosts the home
 
