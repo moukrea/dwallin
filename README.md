@@ -15,6 +15,8 @@ Take the file for your system from the [releases](https://github.com/moukrea/dwa
 | Fedora 43 or later | `linux-x86_64.rpm` | `sudo dnf install ./FILE.rpm` |
 | Other Linux on Intel or AMD | `linux-x86_64.tar.gz` | Extract the whole folder and start `./dwallin` inside it. Needs glibc 2.39, GTK 3 and WebKitGTK 4.1. |
 
+On a Mac with macOS 15 or later, the first time dwallin speaks to a device, macOS asks whether to allow dwallin to find devices on local networks: choose **Allow**. As long as nobody has answered, or after **Don't Allow**, no order, not even one from a routine, reaches the devices on your network, and dwallin only says that the device is not responding. If you do not see the question, or if you have refused, turn on dwallin in **System Settings → Privacy & Security → Local Network**. After a refusal, macOS does not ask again, not even after an update of dwallin.
+
 If a release has no file for your system, that version is not available for it. There is no version for iPhone and iPad yet. [SECURITY.md](SECURITY.md) explains how to verify a file.
 
 ## Start
