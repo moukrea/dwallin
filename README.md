@@ -27,7 +27,7 @@ On an Android phone with ARCore and its measure of depth, choose **Scan the home
 
 For the real size, put a ruler or anything straight of a known length on the floor and film it closely, from two or three sides. Choose **Ruler**, tap its two ends and type its length. You can do it at any moment until you keep the scan.
 
-A wall that the scan did not see well is dashed: tap it to type its length. Surfaces are approximate, to about ten per cent. A dark room or bare walls stay dashed, and after the phone has lost its position several times a room can be in a wrong place. This scan has only been checked on simulated phones and test films. Check a length or two with a tape measure.
+A wall that the scan did not see well is dashed: tap it to type its length. Surfaces are approximate, to about ten per cent. A dark room or bare walls stay dashed, and after the phone has lost its position several times a room can be in a wrong place. The scan of this version has never been tried in a real home, only on simulated phones and with test films. Check a length or two with a tape measure.
 
 ### Your home and your screens
 
@@ -46,7 +46,7 @@ That device also runs the routines, while dwallin runs on it and the home is unl
 
 A home with a passphrase waits for it after each restart.
 
-A command given in dwallin has priority over comfort, routines and night heating for two hours. For night heating, “I’m leaving”, **Away** and **Night** end that at once. A change made at the wall, on a valve or with a remote is not always recognised, so they may change it back. dwallin has only been tried on simulated devices so far. Do not rely on it for heating, locks or alarms. A shutter, a heater or a window contact that says nothing is believed as long as its bridge says that it is online. An alarm for water, smoke, gas or carbon monoxide shows on every screen where dwallin is open. It also arrives as a notification on the computer that holds the home, even with its window closed, and on an Android phone that keeps the home running. A linked Android phone receives it once you turn that on in **Settings → Notifications**. Nothing arrives when the device that holds the home is off or asleep, and a notification does not replace the siren of a detector.
+A command given in dwallin has priority over comfort, routines and night heating for two hours. For night heating, “I’m leaving”, **Away** and **Night** end that at once. A change made at the wall, on a valve or with a remote is not always recognised, so they may change it back. We have only tested devices in simulation so far. Do not rely on dwallin for heating, locks or alarms. A shutter, a heater or a window contact that says nothing is believed as long as its bridge says that it is online. An alarm for water, smoke, gas or carbon monoxide shows on every screen where dwallin is open. It also arrives as a notification on the computer that holds the home, even with its window closed, and on an Android phone that keeps the home running. A linked Android phone receives it once you turn that on in **Settings → Notifications**. Nothing arrives when the device that holds the home is off or asleep, and a notification does not replace the siren of a detector.
 
 On Linux, the `.deb` and `.rpm` packages let whoever uses the computer open a USB Zigbee stick. With the archive, run `sudo cp 70-dwallin.rules /etc/udev/rules.d/` once, then plug the stick in again. A controller that runs as a service needs an account that may use serial ports, often a member of the `dialout` group.
 
